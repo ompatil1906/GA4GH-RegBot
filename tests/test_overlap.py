@@ -19,6 +19,21 @@ class TestTokenOverlap(unittest.TestCase):
         score = max_token_recall_against_chunks(rec, [chunk])
         self.assertLess(score, 0.05)
 
+    def test_function_words_do_not_ground_recommendations(self) -> None:
+        chunks = [{"id": "c1", "text": "The invoice is in the archive."}]
+        recs = [{"text": "The request is in the queue.", "evidence_chunk_ids": ["c1"]}]
+        kept, meta = filter_recommendations_by_token_overlap(recs, chunks, min_overlap=0.06)
+        self.assertEqual(kept, [])
+        self.assertTrue(meta["dropped_all"])
+        self.assertEqual(meta["dropped"][0]["reason"], "low_token_overlap")
+        self.assertEqual(meta["dropped"][0]["score"], 0.0)
+
+    def test_empty_content_tokens_score_zero(self) -> None:
+        self.assertEqual(max_token_recall_against_chunks("and the or", ["and the or"]), 0.0)
+
+    def test_cjk_overlap_is_preserved(self) -> None:
+        self.assertGreater(max_token_recall_against_chunks("撤回同意", ["可撤回同意"]), 0.0)
+
     def test_filter_drops_low_overlap(self) -> None:
         chunks = [
             {"id": "c1", "text": "International transfers require safeguards and transparency."},

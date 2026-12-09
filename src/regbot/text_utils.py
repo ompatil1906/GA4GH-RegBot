@@ -173,6 +173,63 @@ def tokenize(text: str) -> List[str]:
     return tokens
 
 
+# Tokens too common in policy prose to signal a real lexical link.
+EVIDENCE_STOPWORDS = frozenset(
+    {
+        "the",
+        "a",
+        "an",
+        "and",
+        "or",
+        "of",
+        "to",
+        "in",
+        "for",
+        "on",
+        "with",
+        "by",
+        "is",
+        "are",
+        "be",
+        "as",
+        "that",
+        "this",
+        "it",
+        "at",
+        "from",
+        "should",
+        "must",
+        "may",
+        "can",
+        "will",
+        "any",
+        "all",
+        "not",
+        "if",
+        "when",
+        "where",
+        "what",
+        "how",
+        "why",
+        "who",
+        "whom",
+        "whose",
+        "whether",
+        "happen",
+        "happens",
+        "which",
+        "their",
+        "its",
+        "such",
+        "these",
+        "data",
+        "use",
+        "used",
+        "using",
+    }
+)
+
+
 def chunk_spans(
     text: str,
     chunk_size: int = 900,

@@ -92,6 +92,29 @@ class TestComplianceResponseParsing(unittest.TestCase):
                     any("valid JSON object" in issue for issue in report["grounding"]["issues"])
                 )
 
+    def test_function_words_alone_trigger_retry_and_review(self) -> None:
+        response = json.dumps(
+            {
+                "coverage": "partial",
+                "recommendations": [
+                    {
+                        "text": "A receipt must be posted and filed.",
+                        "evidence_chunk_ids": ["policy_c1"],
+                    }
+                ],
+            }
+        )
+        report, completion = self._analyze([response, response])
+        self.assertEqual(completion.call_count, 2)
+        self.assertIn(
+            "TOKEN_OVERLAP_FIX_REQUIRED",
+            completion.call_args_list[1].kwargs["messages"][-1]["content"],
+        )
+        self.assertEqual(report["recommendations"], [])
+        self.assertFalse(report["grounding"]["ok"])
+        self.assertTrue(report["needs_human_review"])
+        self.assertIn("low_overlap", report["review_reasons"])
+
     def test_zero_retries_makes_one_attempt(self) -> None:
         report, completion = self._analyze(['{"coverage": partial}'], retries=0)
         self.assertEqual(completion.call_count, 1)
